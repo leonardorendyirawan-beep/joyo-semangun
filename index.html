@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>JOYO SEMANGUN — Login & Daftar Akun</title>
+  <link rel="icon" type="image/png" href="https://res.cloudinary.com/rendyirawandatabase/image/upload/v1797837641/xcj4euaqmrl6egxom7ej.png" />
+  <link rel="apple-touch-icon" href="https://res.cloudinary.com/rendyirawandatabase/image/upload/v1797837641/xcj4euaqmrl6egxom7ej.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fff6ed',
+              100: '#ffead4',
+              200: '#ffd1a8',
+              500: '#ff760d',
+              600: '#e86200',
+              700: '#c24d00',
+              800: '#9c3e05',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Font & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <style>
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    html, body { min-height: 100%; }
+    /* Hindari auto-zoom di iOS saat fokus input */
+    @media (max-width: 640px) {
+      input, select, button { font-size: 16px !important; }
+    }
+    .glass-card {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    /* Custom scrollbar halus di modal register */
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-[#fff7f0] via-[#ffede0] to-[#ffe1cb] dark:from-slate-950 dark:via-slate-900 dark:to-[#241206] text-slate-800 dark:text-slate-100 transition-colors duration-200 flex items-center justify-center p-3 sm:p-6">
+
+  <!-- Status Jaringan & Theme Toggle -->
+  <div class="fixed top-3 right-3 sm:top-5 sm:right-5 z-40 flex items-center gap-2">
+    <div id="networkBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/90 dark:bg-slate-800/90 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 shadow-sm">
+      <span id="networkDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      <span id="networkText">Online</span>
+    </div>
+    <button id="themeToggle" type="button" aria-label="Ganti Tema"
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition min-h-[36px]">
+      <i id="themeIcon" class="fa-solid fa-moon"></i>
+      <span id="themeLabel" class="hidden sm:inline">Mode Gelap</span>
+    </button>
+  </div>
+
+  <!-- Alert Toast -->
+  <div id="toast" class="fixed top-14 sm:top-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] sm:max-w-md w-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 border"></div>
+
+  <!-- ================= CARD LOGIN ================= -->
+  <main id="loginCard" class="w-full max-w-[430px] glass-card bg-white/95 dark:bg-slate-900/90 border border-white/80 dark:border-slate-700/70 rounded-3xl shadow-xl p-6 sm:p-8 transition-all">
+    <div class="flex flex-col items-center text-center mb-6">
+      <img
+        src="https://res.cloudinary.com/rendyirawandatabase/image/upload/v1797837641/xcj4euaqmrl6egxom7ej.png"
+        alt="Logo JOYO SEMANGUN"
+        class="h-20 sm:h-24 w-auto object-contain mb-3 drop-shadow-sm"
+      />
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-brand-700 dark:text-[#ff760d]">JOYO SEMANGUN</h1>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Portal Silsilah Keluarga &amp; Trah</p>
+    </div>
+
+    <form id="loginForm" class="space-y-4" novalidate>
+      <div>
+        <label for="loginEmail" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Masukan Email Anda</label>
+        <div class="relative">
+          <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="loginEmail" type="email" autocomplete="email" placeholder="Email Anda" required
+            class="w-full h-12 pl-10 pr-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition text-sm" />
+        </div>
+      </div>
+
+      <div>
+        <label for="loginPassword" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Password</label>
+        <div class="relative">
+          <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password Anda" required
+            class="w-full h-12 pl-10 pr-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition text-sm" />
+          <button type="button" data-toggle-pass="loginPassword"
+            class="absolute right-0 top-0 h-12 w-12 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+            aria-label="Lihat password">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <button id="loginSubmitBtn" type="submit"
+        class="w-full h-12 mt-2 rounded-xl bg-brand-500 hover:bg-brand-600 active:scale-[0.99] text-white font-semibold tracking-wide shadow-md shadow-brand-500/25 flex items-center justify-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed">
+        <i class="fa-solid fa-right-to-bracket"></i>
+        <span>LOGIN</span>
+      </button>
+    </form>
+
+    <div class="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-700/80 text-center">
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-3">Belum memiliki akun?</p>
+      <button id="openRegisterBtn" type="button"
+        class="w-full h-12 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-100 font-semibold text-sm flex items-center justify-center gap-2 transition">
+        <i class="fa-solid fa-user-plus text-brand-500"></i>
+        <span>Daftar Akun Baru</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- ================= CARD REGISTER ================= -->
+  <section id="registerCard" class="hidden w-full max-w-[460px] max-h-[92vh] flex flex-col glass-card bg-white/95 dark:bg-slate-900/95 border border-white/80 dark:border-slate-700/70 rounded-3xl shadow-xl overflow-hidden">
+    <!-- Header Register -->
+    <div class="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-slate-200/80 dark:border-slate-700/80 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-800/40 text-brand-700 dark:text-[#ff760d] flex items-center justify-center">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <h2 class="text-base sm:text-lg font-bold leading-tight">Daftar Akun Baru</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Tersimpan langsung ke JOYO SEMANGUN</p>
+        </div>
+      </div>
+      <button id="closeRegisterBtn" type="button" aria-label="Tutup"
+        class="w-10 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- Form Scrollable -->
+    <form id="registerForm" class="p-5 sm:p-7 space-y-4 overflow-y-auto custom-scroll" novalidate>
+      <div>
+        <label for="regNama" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Masukan Nama Lengkap</label>
+        <input id="regNama" type="text" placeholder="Contoh: LEONARDUS RENDY IRAWAN" required
+          class="w-full h-12 px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 text-sm uppercase" />
+      </div>
+
+      <div>
+        <label for="regRole" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Peran / Hak Akses</label>
+        <select id="regRole"
+          class="w-full h-12 px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 text-sm">
+          <option value="keluarga" selected>Keluarga</option>
+          <option value="admin">Admin/Developer</option>
+        </select>
+      </div>
+
+      <!-- Dropdown Baru: Kedudukan / Generasi dari Si Mbah (Hanya untuk konteks input keluarga.html) -->
+      <div id="generasiFieldWrap">
+        <label for="regGenerasi" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Kedudukan dari Si Mbah</label>
+        <select id="regGenerasi" required
+          class="w-full h-12 px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 text-sm">
+          <option value="anak" selected>Anak</option>
+          <option value="cucu">Cucu</option>
+          <option value="cicit">Cicit</option>
+        </select>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+          Digunakan untuk menyesuaikan label input di halaman keluarga.
+        </p>
+      </div>
+
+      <!-- Input Manual Acuan Si Mbah (Hanya untuk Keluarga; hilang jika Admin) -->
+      <div id="simbahFieldWrap">
+        <label for="regSimbah" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Acuan Si Mbah / Trah</label>
+        <input id="regSimbah" type="text" placeholder="Contoh: MARIA RUSTINI & MARKUS KAMIDI" required
+          class="w-full h-12 px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 text-sm uppercase" />
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+          Dipakai sebagai acuan lock input di semua menu (hanya berlaku untuk role <strong>Keluarga</strong>).
+        </p>
+      </div>
+
+      <!-- Field Kondisional Sandi Khusus Admin -->
+      <div id="adminCodeWrap" class="hidden p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70">
+        <label for="regAdminCode" class="block text-sm font-semibold text-amber-800 dark:text-amber-300 mb-1">
+          Sandi Khusus Admin
+        </label>
+        <p class="text-[11px] text-amber-700/90 dark:text-amber-400/90 mb-2">
+          Wajib diisi untuk mendaftar sebagai <strong>Admin</strong>.
+        </p>
+        <div class="relative">
+          <input id="regAdminCode" type="password" inputmode="numeric" placeholder="Masukkan sandi admin"
+            class="w-full h-11 pl-3.5 pr-11 rounded-xl bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-400/40 text-sm" />
+          <button type="button" data-toggle-pass="regAdminCode"
+            class="absolute right-0 top-0 h-11 w-11 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+            aria-label="Lihat sandi admin">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label for="regEmail" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Masukan Email Anda</label>
+          <input id="regEmail" type="email" autocomplete="email" placeholder="nama@email.com" required
+            class="w-full h-12 px-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 text-sm" />
+        </div>
+        <div>
+          <label for="regPassword" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Masukan Password</label>
+          <div class="relative">
+            <input id="regPassword" type="password" autocomplete="new-password" placeholder="Min. 6 karakter" required
+              class="w-full h-12 pl-4 pr-11 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 text-sm" />
+            <button type="button" data-toggle-pass="regPassword"
+              class="absolute right-0 top-0 h-12 w-11 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              aria-label="Lihat password">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload Foto Profil (Auto Crop 1:1 & WebP 300x300) -->
+      <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60 flex items-center gap-3.5">
+        <div class="w-14 h-14 rounded-full overflow-hidden border-2 border-brand-500/40 bg-white dark:bg-slate-700 shrink-0 flex items-center justify-center">
+          <img id="fotoPreview"
+            src="https://res.cloudinary.com/rendyirawandatabase/image/upload/v1797837641/xcj4euaqmrl6egxom7ej.png"
+            alt="Preview Foto"
+            class="w-full h-full object-cover" />
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 truncate">Foto Profil (Auto-Crop 1:1)</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Otomatis 300×300 .webp • Folder PROFIL</p>
+        </div>
+        <label for="regFotoInput"
+          class="cursor-pointer shrink-0 h-10 px-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-upload"></i>
+          <span>Pilih</span>
+        </label>
+        <input id="regFotoInput" type="file" accept="image/*" required class="hidden" />
+      </div>
+
+      <button id="regSubmitBtn" type="submit"
+        class="w-full h-12 rounded-xl bg-brand-500 hover:bg-brand-600 active:scale-[0.99] text-white font-semibold shadow-md shadow-brand-500/25 flex items-center justify-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>Simpan &amp; Daftar Akun</span>
+      </button>
+    </form>
+  </section>
+
+  <!-- Firebase RTDB (Modular SDK v10) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getDatabase, ref, get, set, update } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+    // === KONFIGURASI FIREBASE ===
+    const firebaseConfig = {
+      apiKey: "AIzaSyDTcphXiPnjXFpdz54rZTXFwNarIwqtIZU",
+      authDomain: "joyo-semangun.firebaseapp.com",
+      databaseURL: "https://joyo-semangun-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "joyo-semangun",
+      storageBucket: "joyo-semangun.firebasestorage.app",
+      messagingSenderId: "758661978710",
+      appId: "1:758661978710:web:2cad50267d3dccbe3939f7",
+      measurementId: "G-6QDVBV4ZDB"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // === KONFIGURASI CLOUDINARY ===
+    const CLOUDINARY_CLOUD_NAME = "rendyirawandatabase";
+    const CLOUDINARY_UPLOAD_PRESET = "JOYO SEMANGUN";
+    const CLOUDINARY_FOLDER_PROFIL = "JOYO SEMANGUN/PROFIL";
+    const ADMIN_SECRET_PASSCODE = "7412359";
+
+    // Default Logo
+    const DEFAULT_LOGO_URL = "https://res.cloudinary.com/rendyirawandatabase/image/upload/v1797837641/xcj4euaqmrl6egxom7ej.png";
+
+    // === ELEMEN UI ===
+    const loginCard = document.getElementById("loginCard");
+    const registerCard = document.getElementById("registerCard");
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const regNamaInput = document.getElementById("regNama");
+    const regRole = document.getElementById("regRole");
+    const generasiFieldWrap = document.getElementById("generasiFieldWrap");
+    const regGenerasi = document.getElementById("regGenerasi");
+    const simbahFieldWrap = document.getElementById("simbahFieldWrap");
+    const regSimbahInput = document.getElementById("regSimbah");
+    const adminCodeWrap = document.getElementById("adminCodeWrap");
+    const regFotoInput = document.getElementById("regFotoInput");
+    const fotoPreview = document.getElementById("fotoPreview");
+    const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+    const regSubmitBtn = document.getElementById("regSubmitBtn");
+    const toastEl = document.getElementById("toast");
+
+    let processedWebpBlob = null;
+    let previewObjectUrl = null;
+    let isOnline = navigator.onLine;
+    let isRegisterOpen = false;
+    let isSubmittingRegister = false;
+
+    function setPreviewUrl(nextUrl, isObjectUrl = false) {
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+      }
+      if (isObjectUrl) previewObjectUrl = nextUrl;
+      fotoPreview.src = nextUrl;
+    }
+
+    // === AUTO UPPERCASE NAMA & ACUAN SI MBAH ===
+    function bindUppercase(input) {
+      input.addEventListener("input", () => {
+        const start = input.selectionStart;
+        const end = input.selectionEnd;
+        const upper = input.value.toUpperCase();
+        if (input.value !== upper) {
+          input.value = upper;
+          if (typeof start === "number" && typeof end === "number") {
+            input.setSelectionRange(start, end);
+          }
+        }
+      });
+    }
+    bindUppercase(regNamaInput);
+    bindUppercase(regSimbahInput);
+
+    // === TEMA (DEFAULT LIGHT MODE) ===
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+
+    function applyTheme(mode) {
+      if (mode === "dark") {
+        htmlEl.classList.add("dark");
+        themeIcon.className = "fa-solid fa-sun text-amber-400";
+        themeLabel.textContent = "Mode Terang";
+      } else {
+        htmlEl.classList.remove("dark");
+        themeIcon.className = "fa-solid fa-moon";
+        themeLabel.textContent = "Mode Gelap";
+      }
+      localStorage.setItem("joyo_theme", mode);
+    }
+    applyTheme(localStorage.getItem("joyo_theme") || "light");
+    themeToggle.addEventListener("click", () => {
+      applyTheme(htmlEl.classList.contains("dark") ? "light" : "dark");
+    });
+
+    // === STATUS KONEKSI REALTIME ===
+    const networkBadge = document.getElementById("networkBadge");
+    const networkDot = document.getElementById("networkDot");
+    const networkText = document.getElementById("networkText");
+
+    function updateNetworkUI() {
+      isOnline = navigator.onLine;
+      if (isOnline) {
+        networkBadge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/90 dark:bg-slate-800/90 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 shadow-sm";
+        networkDot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        networkText.textContent = "Online";
+      } else {
+        networkBadge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/90 dark:bg-slate-800/90 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 shadow-sm";
+        networkDot.className = "w-2 h-2 rounded-full bg-rose-500";
+        networkText.textContent = "Offline";
+      }
+    }
+    window.addEventListener("online", updateNetworkUI);
+    window.addEventListener("offline", updateNetworkUI);
+    updateNetworkUI();
+
+    // === TOAST NOTIFICATION ===
+    let toastTimer = null;
+    function showToast(message, type = "info") {
+      clearTimeout(toastTimer);
+      const styles = {
+        success: "bg-emerald-50 dark:bg-emerald-950/90 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200",
+        error: "bg-rose-50 dark:bg-rose-950/90 border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200",
+        info: "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100"
+      };
+      const icons = {
+        success: "fa-solid fa-circle-check text-emerald-500",
+        error: "fa-solid fa-circle-exclamation text-rose-500",
+        info: "fa-solid fa-circle-info text-brand-500"
+      };
+      toastEl.className = `fixed top-14 sm:top-5 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] sm:max-w-md px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 border ${styles[type]}`;
+      toastEl.innerHTML = `<i class="${icons[type]}"></i><span>${message}</span>`;
+      toastEl.classList.remove("hidden");
+      toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 4000);
+    }
+
+    // === TOGGLE PASSWORD ===
+    document.querySelectorAll("[data-toggle-pass]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.togglePass);
+        const icon = btn.querySelector("i");
+        if (input.type === "password") {
+          input.type = "text";
+          icon.className = "fa-regular fa-eye-slash";
+        } else {
+          input.type = "password";
+          icon.className = "fa-regular fa-eye";
+        }
+      });
+    });
+
+    // === NAVIGASI LOGIN <-> REGISTER + GUARD BACK HP ===
+    function pushRegisterGuardState() {
+      try {
+        history.pushState({ joyoRegisterGuard: true }, "", window.location.href);
+      } catch (_) {}
+    }
+
+    function showRegister() {
+      loginCard.classList.add("hidden");
+      registerCard.classList.remove("hidden");
+      isRegisterOpen = true;
+      pushRegisterGuardState();
+    }
+
+    function showLogin() {
+      isRegisterOpen = false;
+      registerCard.classList.add("hidden");
+      loginCard.classList.remove("hidden");
+    }
+
+    window.addEventListener("popstate", () => {
+      if (isRegisterOpen) {
+        pushRegisterGuardState();
+        showToast(
+          isSubmittingRegister
+            ? "Proses daftar sedang berjalan, tunggu sebentar."
+            : "Tombol kembali ditahan. Gunakan tombol X untuk menutup form daftar.",
+          "info"
+        );
+      }
+    });
+
+    document.getElementById("openRegisterBtn").addEventListener("click", showRegister);
+    document.getElementById("closeRegisterBtn").addEventListener("click", showLogin);
+
+    // === ROLE KONDISIONAL (ADMIN PASSCODE & SEMBUNYIKAN ACUAN SI MBAH + GENERASI) ===
+    function syncRoleFields() {
+      const isAdmin = regRole.value === "admin";
+      adminCodeWrap.classList.toggle("hidden", !isAdmin);
+      generasiFieldWrap.classList.toggle("hidden", isAdmin);
+      simbahFieldWrap.classList.toggle("hidden", isAdmin);
+
+      if (isAdmin) {
+        document.getElementById("regAdminCode").setAttribute("required", "required");
+        regGenerasi.removeAttribute("required");
+        regSimbahInput.removeAttribute("required");
+        regSimbahInput.value = "";
+      } else {
+        document.getElementById("regAdminCode").removeAttribute("required");
+        document.getElementById("regAdminCode").value = "";
+        regGenerasi.setAttribute("required", "required");
+        if (!regGenerasi.value) regGenerasi.value = "anak";
+        regSimbahInput.setAttribute("required", "required");
+      }
+    }
+    regRole.addEventListener("change", syncRoleFields);
+    syncRoleFields();
+
+    // === AUTO-CROP 1:1 & KONVERSI WEBP 300x300 ===
+    function cropToWebp300(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const size = Math.min(img.width, img.height);
+          const sx = (img.width - size) / 2;
+          const sy = (img.height - size) / 2;
+          const canvas = document.createElement("canvas");
+          canvas.width = 300;
+          canvas.height = 300;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, sx, sy, size, size, 0, 0, 300, 300);
+          canvas.toBlob(
+            (blob) => (blob ? resolve(blob) : reject(new Error("Gagal konversi WebP"))),
+            "image/webp",
+            0.85
+          );
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("File gambar tidak valid"));
+        };
+        img.src = url;
+      });
+    }
+
+    regFotoInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        processedWebpBlob = null;
+        regFotoInput.value = "";
+        setPreviewUrl(DEFAULT_LOGO_URL, false);
+        showToast("Pilih file gambar (JPG, PNG, WebP).", "error");
+        return;
+      }
+      try {
+        processedWebpBlob = await cropToWebp300(file);
+        setPreviewUrl(URL.createObjectURL(processedWebpBlob), true);
+        showToast("Foto siap di-upload (300×300 WebP).", "info");
+      } catch (err) {
+        processedWebpBlob = null;
+        regFotoInput.value = "";
+        setPreviewUrl(DEFAULT_LOGO_URL, false);
+        showToast(err.message, "error");
+      }
+    });
+
+    // === UPLOAD KE CLOUDINARY ===
+    async function uploadProfileToCloudinary(blob) {
+      const formData = new FormData();
+      formData.append("file", blob, `profil_${Date.now()}.webp`);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+      formData.append("folder", CLOUDINARY_FOLDER_PROFIL);
+
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+        method: "POST",
+        body: formData
+      });
+      if (!res.ok) throw new Error("Upload foto ke Cloudinary gagal");
+      const data = await res.json();
+      return data.secure_url;
+    }
+
+    // === HELPER KEY EMAIL & SI MBAH AMAN UNTUK RTDB ===
+    function emailToKey(email) {
+      return email.trim().toLowerCase().replace(/[.#$[\]]/g, "_");
+    }
+
+    function simbahToKey(rawSimbah) {
+      const cleaned = (rawSimbah || "")
+        .trim()
+        .toLowerCase()
+        .replace(/^(si\s+mbah|mbah)\s+/i, "")
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      return cleaned || "umum";
+    }
+
+    // === SUBMIT REGISTER ===
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isOnline) {
+        showToast("Koneksi terputus. Tidak bisa mendaftar saat offline.", "error");
+        return;
+      }
+
+      const nama = regNamaInput.value.trim().toUpperCase();
+      const role = regRole.value === "admin" ? "admin" : "keluarga";
+      const generasi = role === "admin" ? "admin_bypass" : (regGenerasi.value || "anak");
+      const simbah = role === "admin" ? "" : regSimbahInput.value.trim().toUpperCase();
+      const simbahKey = role === "admin" ? "admin_bypass" : simbahToKey(simbah);
+      const adminCode = document.getElementById("regAdminCode").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const password = document.getElementById("regPassword").value;
+
+      if (!nama || !email || !password) {
+        showToast("Lengkapi nama, email, dan password.", "error");
+        return;
+      }
+      if (role === "keluarga" && !simbah) {
+        showToast("Lengkapi acuan Si Mbah / Trah untuk role Keluarga.", "error");
+        return;
+      }
+      if (password.length < 6) {
+        showToast("Password minimal 6 karakter.", "error");
+        return;
+      }
+      if (role === "admin" && adminCode !== ADMIN_SECRET_PASSCODE) {
+        showToast("Sandi khusus Admin salah!", "error");
+        return;
+      }
+      if (!processedWebpBlob) {
+        showToast("Wajib upload foto profil terlebih dahulu.", "error");
+        return;
+      }
+
+      isSubmittingRegister = true;
+      regSubmitBtn.disabled = true;
+      regSubmitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan...</span>`;
+
+      try {
+        const userKey = emailToKey(email);
+        const userRef = ref(db, `users/${userKey}`);
+        const snap = await get(userRef);
+        if (snap.exists()) {
+          showToast("Email sudah terdaftar. Silakan login.", "error");
+          return;
+        }
+
+        const fotoUrl = await uploadProfileToCloudinary(processedWebpBlob);
+
+        const now = new Date().toISOString();
+        const userData = {
+          uid: userKey,
+          nama,
+          generasi,
+          simbah: role === "admin" ? "ADMIN_BYPASS" : simbah,
+          simbahKey,
+          email,
+          password, // Disimpan langsung di RTDB sesuai permintaan
+          role,
+          fotoUrl,
+          createdAt: now,
+          lastLogin: now
+        };
+
+        await set(userRef, userData);
+
+        // [REDIRECT_AFTER_REGISTER] Ganti link tujuan setelah daftar di sini
+        const REGISTER_REDIRECT_URL = "keluarga.html";
+        localStorage.setItem("joyo_session", JSON.stringify({
+          uid: userData.uid,
+          nama: userData.nama,
+          generasi: userData.generasi,
+          simbah: userData.simbah,
+          simbahKey: userData.simbahKey,
+          needsSimbahSetup: role === "keluarga" && !userData.simbahKey,
+          email: userData.email,
+          role: userData.role,
+          isAdminBypass: role === "admin",
+          fotoUrl: userData.fotoUrl || DEFAULT_LOGO_URL,
+          loginAt: now
+        }));
+        isRegisterOpen = false;
+        registerForm.reset();
+        processedWebpBlob = null;
+        setPreviewUrl(DEFAULT_LOGO_URL, false);
+        syncRoleFields();
+        showToast("Akun berhasil dibuat!", "success");
+        setTimeout(() => {
+          window.location.replace(REGISTER_REDIRECT_URL);
+        }, 700);
+      } catch (err) {
+        showToast("Gagal daftar: " + err.message, "error");
+      } finally {
+        isSubmittingRegister = false;
+        regSubmitBtn.disabled = false;
+        regSubmitBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>Simpan &amp; Daftar Akun</span>`;
+      }
+    });
+
+    // === SUBMIT LOGIN ===
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isOnline) {
+        showToast("Koneksi terputus. Tidak bisa login saat offline.", "error");
+        return;
+      }
+
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+
+      if (!email || !password) {
+        showToast("Masukkan email dan password.", "error");
+        return;
+      }
+
+      loginSubmitBtn.disabled = true;
+      loginSubmitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Memeriksa...</span>`;
+
+      try {
+        const userKey = emailToKey(email);
+        const userRef = ref(db, `users/${userKey}`);
+        const snap = await get(userRef);
+
+        if (!snap.exists()) {
+          showToast("Akun tidak ditemukan. Silakan daftar dulu.", "error");
+          return;
+        }
+
+        const userData = snap.val();
+        if (userData.password !== password) {
+          showToast("Password salah!", "error");
+          return;
+        }
+
+        const role = userData.role === "admin" ? "admin" : "keluarga";
+        const generasi = role === "admin" ? "admin_bypass" : (userData.generasi || "anak");
+        const simbah = role === "admin" ? "ADMIN_BYPASS" : (userData.simbah || "").toUpperCase();
+        const simbahKey = role === "admin"
+          ? "admin_bypass"
+          : (userData.simbahKey || (simbah ? simbahToKey(simbah) : ""));
+        const needsSimbahSetup = role === "keluarga" && !simbahKey;
+        const loginAt = new Date().toISOString();
+
+        await update(userRef, { lastLogin: loginAt });
+
+        // Simpan sesi lokal untuk dipakai di Dashboard, Input Data, dan Database
+        localStorage.setItem("joyo_session", JSON.stringify({
+          uid: userData.uid,
+          nama: (userData.nama || "").toUpperCase(),
+          generasi,
+          simbah,
+          simbahKey,
+          needsSimbahSetup,
+          email: userData.email,
+          role,
+          isAdminBypass: role === "admin",
+          fotoUrl: userData.fotoUrl || DEFAULT_LOGO_URL,
+          loginAt
+        }));
+
+        // [REDIRECT_AFTER_LOGIN] Ganti link tujuan setelah login di sini
+        const LOGIN_REDIRECT_URL = "keluarga.html";
+        showToast(`Selamat datang, ${userData.nama}!`, "success");
+        setTimeout(() => {
+          window.location.replace(LOGIN_REDIRECT_URL);
+        }, 700);
+      } catch (err) {
+        showToast("Gagal login: " + err.message, "error");
+      } finally {
+        loginSubmitBtn.disabled = false;
+        loginSubmitBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i><span>LOGIN</span>`;
+      }
+    });
+  </script>
+</body>
+</html>

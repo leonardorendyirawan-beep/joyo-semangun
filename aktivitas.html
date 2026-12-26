@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Aktifitas Terbaru - Joyo Semangun</title>
+    <link rel="icon" type="image/png" href="https://res.cloudinary.com/rendyirawandatabase/image/upload/v1797837641/xcj4euaqmrl6egxom7ej.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            500: '#ff760d',
+                            600: '#e86200',
+                            700: '#c24d00',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { width: 4px; }
+        .no-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .no-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+        .dark .no-scrollbar::-webkit-scrollbar-thumb { background: #334155; }
+
+        @media (max-width: 1023px) {
+            #sidebar {
+                height: 100dvh;
+                max-height: 100dvh;
+                overflow: hidden;
+            }
+            #sidebar > div.flex-1 {
+                flex: 1 1 auto;
+                min-height: 0;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#f8f9fb] dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex transition-colors duration-300">
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-4 right-4 z-[95] hidden max-w-[92vw] sm:max-w-md px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 border"></div>
+
+    <!-- Overlay Sidebar Mobile -->
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden backdrop-blur-sm"></div>
+
+    <!-- SIDEBAR KIRI -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-dvh lg:h-screen w-[270px] bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 shrink-0">
+        <!-- Logo & Nama Aplikasi -->
+        <div class="p-4 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <img id="brandLogo" src="https://res.cloudinary.com/rendyirawandatabase/image/upload/v1797837641/xcj4euaqmrl6egxom7ej.png"
+                     alt="Logo JOYO SEMANGUN" class="w-10 h-10 rounded-xl bg-brand-50 dark:bg-slate-800 p-1 object-contain shrink-0">
+                <div class="min-w-0">
+                    <h1 class="font-extrabold text-[15px] leading-tight tracking-tight text-slate-900 dark:text-white truncate">JOYO SEMANGUN</h1>
+                    <p class="text-[11px] font-medium text-slate-400 truncate">Silsilah &amp; Trah</p>
+                </div>
+            </div>
+            <button type="button" onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-slate-600 p-1">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Isi Sidebar -->
+        <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-3.5 space-y-3 pb-6">
+            <!-- Tanggal & Jam Realtime -->
+            <div class="space-y-1.5">
+                <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <i class="fa-regular fa-calendar text-brand-500"></i>
+                    <span id="liveDate">-</span>
+                </div>
+                <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">
+                    <i class="fa-regular fa-clock text-brand-500"></i>
+                    <span id="liveClock">-</span>
+                </div>
+            </div>
+
+            <!-- Kartu Profil Akun -->
+            <div class="p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/50 flex items-center gap-3 shadow-sm">
+                <img id="profileAvatar" src="https://res.cloudinary.com/rendyirawandatabase/image/upload/v1797837641/xcj4euaqmrl6egxom7ej.png"
+                     alt="Avatar" class="w-10 h-10 rounded-full object-cover border border-brand-500/40 shrink-0">
+                <div class="min-w-0 flex-1">
+                    <p id="profileName" class="text-[11px] font-extrabold text-slate-800 dark:text-white truncate uppercase">MEMUAT...</p>
+                    <p id="profileRoleText" class="text-[11px] font-bold text-brand-500 leading-tight">Keluarga</p>
+                    <p id="profileSubText" class="text-[10px] text-slate-400 leading-tight mt-0.5 truncate">-</p>
+                </div>
+            </div>
+
+            <!-- Menu Navigasi Utama -->
+            <nav class="space-y-1 pt-1">
+                <a href="dashboard.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium text-sm transition-colors">
+                    <i class="fa-solid fa-border-all w-4 text-center text-slate-400"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="keluarga.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium text-sm transition-colors">
+                    <i class="fa-solid fa-users-line w-4 text-center text-slate-400"></i>
+                    <span>Database &amp; Input</span>
+                </a>
+                <a href="reuni.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium text-sm transition-colors">
+                    <i class="fa-regular fa-calendar-check w-4 text-center text-slate-400"></i>
+                    <span>Reuni Keluarga</span>
+                </a>
+                <a href="album.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium text-sm transition-colors">
+                    <i class="fa-regular fa-images w-4 text-center text-slate-400"></i>
+                    <span>Album Keluarga</span>
+                </a>
+                <a href="aktivitas.html" class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-brand-500 text-white font-semibold text-sm shadow-md shadow-brand-500/20">
+                    <i class="fa-solid fa-clock-rotate-left w-4 text-center"></i>
+                    <span>Aktifitas Terbaru</span>
+                </a>
+            </nav>
+
+            <!-- WIDGET KHUSUS ADMIN: MODE IZIN EDIT -->
+            <div id="adminPermissionBox" class="hidden p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-white">
+                        <i class="fa-solid fa-shield-halved text-brand-500"></i>
+                        <span>Mode Izin Edit</span>
+                    </div>
+                    <span id="approvalModeBadge" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700 text-[9px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">MANUAL 24J</span>
+                </div>
+                <div class="space-y-2 text-[11px] text-slate-600 dark:text-slate-300">
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input id="chkApprovalDailyAuto" type="checkbox" class="mt-0.5 rounded text-brand-500 focus:ring-0">
+                        <span class="leading-snug"><strong class="text-slate-800 dark:text-white">A:</strong> Auto-approve tiap hari (06:00–00:00 WIB)</span>
+                    </label>
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input id="chkApprovalWeekdayAuto" type="checkbox" class="mt-0.5 rounded text-brand-500 focus:ring-0">
+                        <span class="leading-snug"><strong class="text-slate-800 dark:text-white">B:</strong> Sen–Jum auto (06:00–00:00 WIB), Sab–Min libur total</span>
+                    </label>
+                </div>
+                <p class="text-[10px] text-slate-400 italic leading-tight">Kosongkan keduanya = Manual Approve 24 jam.</p>
+            </div>
+
+            <!-- WIDGET KHUSUS KELUARGA: LENGKAPI PROFIL -->
+            <div id="keluargaProfileBox" class="p-4 rounded-2xl border border-orange-200 dark:border-orange-900/60 bg-orange-50/60 dark:bg-orange-950/20 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-white">
+                        <i class="fa-solid fa-list-check text-brand-500"></i>
+                        <span>Lengkapi Profil Keluarga</span>
+                    </div>
+                    <span id="profileCompletenessPct" class="text-xs font-extrabold text-brand-500">0%</span>
+                </div>
+                <div class="w-full h-2 bg-white dark:bg-slate-800 rounded-full overflow-hidden border border-orange-100 dark:border-slate-700">
+                    <div id="profileCompletenessBar" class="h-full bg-brand-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                </div>
+                <p id="profileCompletenessDesc" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    Memeriksa kelengkapan data akun Anda...
+                </p>
+                <a href="keluarga.html" class="block w-full text-center py-2.5 px-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-sm transition-colors">
+                    Lengkapi Data Sekarang
+                </a>
+            </div>
+
+            <!-- Aktifitas Terbaru -->
+            <div class="p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-800/40 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-white">
+                        <i class="fa-solid fa-bolt text-brand-500"></i>
+                        <span>Aktifitas Terbaru</span>
+                    </div>
+                    <a href="aktivitas.html" class="text-[11px] font-semibold text-brand-500 hover:underline">Lihat semua</a>
+                </div>
+                <div id="sidebarActivitiesList" class="space-y-2 text-[11px]">
+                    <p class="text-slate-400 text-[10px] text-center py-2">Memuat aktivitas...</p>
+                </div>
+            </div>
+
+            <!-- MENU BAWAH (BERBEDA ANTARA ADMIN & KELUARGA) -->
+            <div id="adminBottomMenu" class="hidden space-y-2 pt-1">
+                <button id="openDevInfoAdminBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+                    <i class="fa-solid fa-laptop-code"></i>
+                    <span>Info Developer</span>
+                </button>
+                <button id="openDevSupportAdminBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm shadow-brand-500/20 transition-colors">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                    <span>Kasih Semangat Developer</span>
+                </button>
+            </div>
+
+            <div id="keluargaBottomMenu" class="space-y-2 pt-1">
+                <button id="openDevInfoKeluargaBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+                    <i class="fa-solid fa-laptop-code"></i>
+                    <span>Info Developer</span>
+                </button>
+                <button id="openDevSupportKeluargaBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-brand-500 to-amber-500 hover:from-brand-600 hover:to-amber-600 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                    <span>Kasih Semangat Developer</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tombol Keluar Akun -->
+        <div class="p-3.5 border-t border-slate-100 dark:border-slate-800 shrink-0 bg-white dark:bg-slate-900">
+            <button id="logoutBtn" type="button" class="w-full py-2.5 px-4 rounded-xl border border-red-200 dark:border-red-900/50 bg-white dark:bg-slate-900 hover:bg-red-50 dark:hover:bg-red-950/40 text-red-600 dark:text-red-400 text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Keluar Akun</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- AREA KANAN -->
+    <div class="flex-1 flex flex-col min-w-0">
+        <!-- TOP HEADER -->
+        <header class="sticky top-0 z-30 h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="toggleSidebar()" class="lg:hidden w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div id="rtdbBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/60 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
+                    <i id="rtdbWifiIcon" class="fa-solid fa-wifi text-[10px]"></i>
+                    <span id="rtdbStatus">Realtime Aktif</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="btnForcedUnlock" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition-colors">
+                    <i class="fa-solid fa-lock text-[10px]"></i>
+                    <span>Forced Unlock</span>
+                </button>
+                <button type="button" onclick="location.reload()" class="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center text-xs transition-colors" title="Refresh">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+                <button type="button" onclick="window.print()" class="hidden sm:flex w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 items-center justify-center text-xs transition-colors" title="Cetak">
+                    <i class="fa-solid fa-print"></i>
+                </button>
+                <button id="themeToggle" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors">
+                    <i id="themeIcon" class="fa-solid fa-moon text-slate-600 dark:text-amber-400"></i>
+                    <span>Mode</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- KONTEN UTAMA -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 flex items-start justify-center">
+            <div class="w-full max-w-5xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 rounded-[2rem] shadow-sm p-8 sm:p-16 flex flex-col items-center justify-center text-center min-h-[460px]">
+                <div class="w-16 h-16 rounded-2xl bg-amber-50 dark:bg-amber-950/60 border border-amber-100 dark:border-amber-800/60 text-brand-500 flex items-center justify-center mb-6 shadow-inner">
+                    <i class="fa-solid fa-screwdriver-wrench text-2xl"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-slate-900 dark:text-white mb-3">
+                    HALAMAN AKTIFITAS TERBARU SEDANG PENGERJAAN
+                </h2>
+                <p class="text-sm sm:text-[15px] text-slate-500 dark:text-slate-400 max-w-md mb-8 leading-relaxed">
+                    Kami sedang mempersiapkan fitur dan tampilan terbaik untuk halaman ini. Mohon menunggu hingga proses pemeliharaan selesai.
+                </p>
+                <div class="w-full max-w-sm bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-5 flex flex-col items-center gap-3">
+                    <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                        <i class="fa-regular fa-calendar-days text-blue-500"></i>
+                        <span>TANGGAL MAINTENANCE SAMPAI</span>
+                    </div>
+                    <p id="displayMaintenanceDate" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white uppercase tracking-wide">
+                        31 DESEMBER 2026
+                    </p>
+                    <button id="btnEditMaintenance" type="button" onclick="openEditModal()" class="hidden mt-1 w-full py-2.5 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs uppercase tracking-wider shadow-md shadow-brand-500/20 transition-all active:scale-95">
+                        UBAH TANGGAL
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL UBAH TANGGAL MAINTENANCE (ADMIN) -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-md p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-regular fa-calendar-check text-brand-500"></i>
+                    Ubah Tanggal Aktifitas Maintenance
+                </h3>
+                <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label for="inputMaintenanceDate" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                        Tulis Tanggal / Keterangan
+                    </label>
+                    <input type="text" id="inputMaintenanceDate" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-bold uppercase focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <p class="text-[11px] text-slate-400 mt-2 mb-1">Atau pilih langsung dari kalender:</p>
+                    <input type="date" id="datePickerHelper" onchange="applyDateFromPicker(this.value)" class="w-full px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div class="flex items-center gap-2.5 pt-2">
+                    <button type="button" onclick="closeEditModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs uppercase">Batal</button>
+                    <button id="saveMaintenanceBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs uppercase shadow-md shadow-brand-500/20">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL INFO DEVELOPER -->
+    <div id="devInfoModal" class="fixed inset-0 z-[78] hidden bg-slate-950/65 backdrop-blur-xs p-3 flex items-center justify-center">
+        <div class="w-full max-w-xl max-h-[90dvh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-orange-50 dark:bg-orange-950/50 border border-orange-200/70 dark:border-orange-800/60 text-brand-500 flex items-center justify-center">
+                        <i class="fa-solid fa-code text-xs"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white leading-tight">Info Developer</h3>
+                        <p class="text-[11px] text-slate-400">Profil pembuat &amp; pengelola sistem trah</p>
+                    </div>
+                </div>
+                <button id="closeDevInfoBtn" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-3.5 text-xs">
+                <div class="flex items-center gap-3.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700">
+                    <img id="devInfoPhoto" src="https://res.cloudinary.com/rendyirawandatabase/image/upload/v1797837641/xcj4euaqmrl6egxom7ej.png" class="w-16 h-16 rounded-2xl object-cover border border-brand-500/40 shrink-0" alt="Developer">
+                    <div class="min-w-0">
+                        <p id="devInfoNama" class="text-base font-bold text-slate-900 dark:text-white truncate">-</p>
+                        <p id="devInfoPeran" class="text-xs font-semibold text-brand-500">-</p>
+                        <p id="devInfoKontak" class="text-[11px] text-slate-500 truncate">-</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-3 rounded-xl border border-slate-200/80 dark:border-slate-700">
+                        <p class="text-[10px] font-semibold uppercase text-slate-400">Posisi / Anak Ke</p>
+                        <p id="devInfoAnakKe" class="font-semibold mt-0.5">-</p>
+                    </div>
+                    <div class="p-3 rounded-xl border border-slate-200/80 dark:border-slate-700">
+                        <p class="text-[10px] font-semibold uppercase text-slate-400">Dari Pasangan / Orang Tua</p>
+                        <p id="devInfoDariSiapa" class="font-semibold mt-0.5">-</p>
+                    </div>
+                </div>
+                <div class="p-3 rounded-xl border border-slate-200/80 dark:border-slate-700">
+                    <p class="text-[10px] font-semibold uppercase text-slate-400">Domisili / Alamat</p>
+                    <p id="devInfoAlamat" class="font-semibold mt-0.5">-</p>
+                </div>
+                <div class="p-3 rounded-xl border border-slate-200/80 dark:border-slate-700">
+                    <p class="text-[10px] font-semibold uppercase text-slate-400">Biodata Lengkap</p>
+                    <p id="devInfoBio" class="mt-1 whitespace-pre-line">-</p>
+                </div>
+                <div class="p-3.5 rounded-xl border border-orange-200/80 dark:border-orange-900/60 bg-orange-50/70 dark:bg-orange-950/20">
+                    <p class="text-[10px] font-bold uppercase text-brand-600 dark:text-brand-400">Kata-kata Penutup</p>
+                    <p id="devInfoClosing" class="mt-1 italic text-slate-700 dark:text-slate-200 whitespace-pre-line">-</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KASIH SEMANGAT DEVELOPER -->
+    <div id="devSupportModal" class="fixed inset-0 z-[79] hidden bg-slate-950/65 backdrop-blur-xs p-3 flex items-center justify-center">
+        <div class="w-full max-w-2xl max-h-[90dvh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Kasih Semangat Developer</h3>
+                <button id="closeDevSupportBtn" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 text-xs">
+                <p id="supDevShortNote" class="text-slate-600 dark:text-slate-300">-</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="p-4 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/40 space-y-2">
+                        <p class="font-extrabold text-sky-700 dark:text-sky-300">DANA</p>
+                        <p id="supDanaNumber" class="font-mono font-bold break-all">-</p>
+                        <p id="supDanaName" class="text-[10px] text-slate-500">-</p>
+                        <button id="btnCopyDana" type="button" class="w-full h-8 rounded-lg bg-sky-600 text-white font-semibold">Salin DANA</button>
+                    </div>
+                    <div class="p-4 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40 space-y-2">
+                        <p class="font-extrabold text-indigo-700 dark:text-indigo-300">BCA</p>
+                        <p id="supBcaNumber" class="font-mono font-bold break-all">-</p>
+                        <p id="supBcaName" class="text-[10px] text-slate-500">-</p>
+                        <button id="btnCopyBca" type="button" class="w-full h-8 rounded-lg bg-indigo-600 text-white font-semibold">Salin BCA</button>
+                    </div>
+                    <div class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/40 space-y-2">
+                        <p class="font-extrabold text-emerald-700 dark:text-emerald-300">Virtual Account</p>
+                        <p id="supVaNumber" class="font-mono font-bold break-all">-</p>
+                        <p id="supVaLabel" class="text-[10px] text-slate-500">-</p>
+                        <button id="btnCopyVa" type="button" class="w-full h-8 rounded-lg bg-emerald-600 text-white font-semibold">Salin VA</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.toggleSidebar = function () {
+            const sb = document.getElementById("sidebar");
+            const ov = document.getElementById("sidebarOverlay");
+            if (!sb || !ov) return;
+            const willOpen = sb.classList.contains("-translate-x-full");
+            sb.classList.toggle("-translate-x-full", !willOpen);
+            ov.classList.toggle("hidden", !willOpen);
+            document.body.classList.toggle("overflow-hidden", willOpen);
+        };
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll("#sidebar a").forEach((a) => {
+                a.addEventListener("click", () => {
+                    if (window.innerWidth < 1024) {
+                        document.getElementById("sidebar")?.classList.add("-translate-x-full");
+                        document.getElementById("sidebarOverlay")?.classList.add("hidden");
+                        document.body.classList.remove("overflow-hidden");
+                    }
+                });
+            });
+        });
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+        import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDTcphXiPnjXFpdz54rZTXFwNarIwqtIZU",
+            authDomain: "joyo-semangun.firebaseapp.com",
+            databaseURL: "https://joyo-semangun-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "joyo-semangun",
+            storageBucket: "joyo-semangun.firebasestorage.app",
+            messagingSenderId: "758661978710",
+            appId: "1:758661978710:web:2cad50267d3dccbe3939f7",
+            measurementId: "G-6QDVBV4ZDB"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const DEFAULT_LOGO_URL = "https://res.cloudinary.com/rendyirawandatabase/image/upload/v1797837641/xcj4euaqmrl6egxom7ej.png";
+        const DEFAULT_DATE = "31 DESEMBER 2026";
+
+        let session = null;
+        try { session = JSON.parse(localStorage.getItem("joyo_session") || "null"); } catch (_) {}
+        const fallbackRole = localStorage.getItem("userRole") || "keluarga";
+        const isAdmin = session
+            ? (session.role === "admin" || Boolean(session.isAdminBypass))
+            : (fallbackRole.toLowerCase() === "admin");
+
+        const toastEl = document.getElementById("toast");
+        let toastTimer = null;
+        function showToast(msg, type = "info") {
+            clearTimeout(toastTimer);
+            const cls = type === "success"
+                ? "bg-emerald-50 border-emerald-300 text-emerald-800"
+                : type === "error"
+                ? "bg-rose-50 border-rose-300 text-rose-800"
+                : "bg-white border-slate-200 text-slate-800";
+            toastEl.className = `fixed top-4 right-4 z-[95] max-w-[92vw] sm:max-w-md px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 border ${cls}`;
+            toastEl.textContent = msg;
+            toastEl.classList.remove("hidden");
+            toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 3500);
+        }
+
+        function applyRoleUI() {
+            const btnEdit = document.getElementById("btnEditMaintenance");
+            const btnUnlock = document.getElementById("btnForcedUnlock");
+            const adminBox = document.getElementById("adminPermissionBox");
+            const keluargaBox = document.getElementById("keluargaProfileBox");
+            const adminMenu = document.getElementById("adminBottomMenu");
+            const keluargaMenu = document.getElementById("keluargaBottomMenu");
+
+            document.getElementById("profileName").textContent = (session?.nama || (isAdmin ? "ADMIN JOYO SEMANGUN" : "ANGGOTA KELUARGA")).toUpperCase();
+            document.getElementById("profileAvatar").src = session?.fotoUrl || DEFAULT_LOGO_URL;
+
+            if (isAdmin) {
+                btnEdit.classList.remove("hidden");
+                btnUnlock.classList.remove("hidden");
+                adminBox.classList.remove("hidden");
+                keluargaBox.classList.add("hidden");
+                adminMenu.classList.remove("hidden");
+                keluargaMenu.classList.add("hidden");
+                document.getElementById("profileRoleText").textContent = "Admin/Developer";
+                document.getElementById("profileSubText").textContent = "Bypass Lock Aktif";
+            } else {
+                btnEdit.classList.add("hidden");
+                btnUnlock.classList.add("hidden");
+                adminBox.classList.add("hidden");
+                keluargaBox.classList.remove("hidden");
+                adminMenu.classList.add("hidden");
+                keluargaMenu.classList.remove("hidden");
+                document.getElementById("profileRoleText").textContent = "Keluarga";
+                document.getElementById("profileSubText").textContent = session?.simbah || session?.simbahKey || "Akses Terbatas";
+            }
+        }
+        applyRoleUI();
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById("liveDate").textContent = now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+            document.getElementById("liveClock").textContent = now.toLocaleTimeString("id-ID", { hour12: false }).replace(/:/g, ".") + " WIB";
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        const htmlEl = document.documentElement;
+        const themeIcon = document.getElementById("themeIcon");
+        function applyTheme(t) {
+            if (t === "dark") { htmlEl.classList.add("dark"); themeIcon.className = "fa-solid fa-sun text-amber-400"; }
+            else { htmlEl.classList.remove("dark"); themeIcon.className = "fa-solid fa-moon text-slate-600"; }
+        }
+        applyTheme(localStorage.getItem("joyo_theme") || localStorage.getItem("theme") || "light");
+        document.getElementById("themeToggle").addEventListener("click", () => {
+            const next = htmlEl.classList.contains("dark") ? "light" : "dark";
+            localStorage.setItem("joyo_theme", next);
+            localStorage.setItem("theme", next);
+            applyTheme(next);
+        });
+
+        onValue(ref(db, ".info/connected"), (snap) => {
+            const ok = Boolean(snap.val());
+            const badge = document.getElementById("rtdbBadge");
+            const label = document.getElementById("rtdbStatus");
+            if (ok) {
+                badge.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/60 text-emerald-600 dark:text-emerald-400 text-xs font-bold";
+                label.textContent = "Realtime Aktif";
+            } else {
+                badge.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200/60 text-amber-600 dark:text-amber-400 text-xs font-bold";
+                label.textContent = "Menghubungkan...";
+            }
+        });
+
+        const localSavedDate = localStorage.getItem("joyo_aktivitas_maintenance_date") || localStorage.getItem("joyo_maintenance_date") || DEFAULT_DATE;
+        document.getElementById("displayMaintenanceDate").textContent = localSavedDate.toUpperCase();
+
+        let fallbackMainDate = localSavedDate;
+        onValue(ref(db, "settings/maintenanceDate"), (snap) => {
+            if (snap.exists() && snap.val()) fallbackMainDate = String(snap.val()).trim().toUpperCase();
+        });
+        onValue(ref(db, "settings/aktivitasMaintenanceDate"), (snap) => {
+            const val = snap.exists() ? String(snap.val() || "").trim().toUpperCase() : "";
+            const finalDate = val || fallbackMainDate || DEFAULT_DATE;
+            document.getElementById("displayMaintenanceDate").textContent = finalDate;
+            localStorage.setItem("joyo_aktivitas_maintenance_date", finalDate);
+        });
+
+        window.openEditModal = function () {
+            if (!isAdmin) return;
+            document.getElementById("inputMaintenanceDate").value = document.getElementById("displayMaintenanceDate").textContent.trim();
+            const m = document.getElementById("editModal");
+            m.classList.remove("hidden"); m.classList.add("flex");
+        };
+        window.closeEditModal = function () {
+            const m = document.getElementById("editModal");
+            m.classList.add("hidden"); m.classList.remove("flex");
+        };
+        window.applyDateFromPicker = function (val) {
+            if (!val) return;
+            const d = new Date(val + "T00:00:00");
+            document.getElementById("inputMaintenanceDate").value = d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }).toUpperCase();
+        };
+        document.getElementById("saveMaintenanceBtn").addEventListener("click", async () => {
+            if (!isAdmin) return;
+            const newDate = document.getElementById("inputMaintenanceDate").value.trim().toUpperCase();
+            if (!newDate) { showToast("Tanggal tidak boleh kosong.", "error"); return; }
+            await set(ref(db, "settings/aktivitasMaintenanceDate"), newDate);
+            localStorage.setItem("joyo_aktivitas_maintenance_date", newDate);
+            showToast("Tanggal maintenance aktifitas tersimpan.", "success");
+            closeEditModal();
+        });
+
+        const chkDaily = document.getElementById("chkApprovalDailyAuto");
+        const chkWeekday = document.getElementById("chkApprovalWeekdayAuto");
+        const modeBadge = document.getElementById("approvalModeBadge");
+        onValue(ref(db, "settings/editApprovalMode"), (snap) => {
+            const mode = snap.exists() ? String(snap.val() || "manual_24h") : "manual_24h";
+            chkDaily.checked = mode === "daily_auto";
+            chkWeekday.checked = mode === "weekday_auto_weekend_off";
+            modeBadge.textContent = mode === "daily_auto" ? "AUTO HARIAN" : (mode === "weekday_auto_weekend_off" ? "SEN–JUM AUTO" : "MANUAL 24J");
+        });
+        async function saveMode(nextMode) {
+            if (!isAdmin) return;
+            await set(ref(db, "settings/editApprovalMode"), nextMode);
+            showToast("Mode izin edit diperbarui.", "success");
+        }
+        chkDaily.addEventListener("change", () => saveMode(chkDaily.checked ? "daily_auto" : "manual_24h"));
+        chkWeekday.addEventListener("change", () => saveMode(chkWeekday.checked ? "weekday_auto_weekend_off" : "manual_24h"));
+
+        document.getElementById("btnForcedUnlock")?.addEventListener("click", async () => {
+            if (!isAdmin) return;
+            await remove(ref(db, "locks"));
+            showToast("Semua lock aktif dilepas paksa.", "success");
+        });
+
+        onValue(ref(db, "keluarga"), (snap) => {
+            if (isAdmin || !session?.uid) return;
+            const records = [];
+            if (snap.exists()) {
+                Object.values(snap.val()).forEach(group => {
+                    if (group && typeof group === "object") records.push(...Object.values(group));
+                });
+            }
+            const myName = (session.nama || "").toUpperCase();
+            const mine = records.find(r => (r.updatedByUid && r.updatedByUid === session.uid) || (myName && (r.andaNama || "").toUpperCase() === myName));
+            if (!mine) {
+                document.getElementById("profileCompletenessPct").textContent = "0%";
+                document.getElementById("profileCompletenessBar").style.width = "0%";
+                document.getElementById("profileCompletenessDesc").textContent = "Anda belum menginput data keluarga.";
+                return;
+            }
+            const checks = [
+                Boolean(mine.mbahWanitaNama || mine.mbahPriaNama),
+                Boolean(mine.simbahAlamat),
+                Boolean(mine.mbahWanitaFotoUrl || mine.mbahPriaFotoUrl),
+                Boolean(mine.andaTglLahir),
+                Boolean(mine.keluargaAlamat),
+                Boolean(mine.fotoUrl && mine.fotoUrl !== DEFAULT_LOGO_URL)
+            ];
+            const pct = Math.round((checks.filter(Boolean).length / checks.length) * 100);
+            document.getElementById("profileCompletenessPct").textContent = `${pct}%`;
+            document.getElementById("profileCompletenessBar").style.width = `${pct}%`;
+            document.getElementById("profileCompletenessDesc").textContent = pct >= 100 ? "Profil keluarga sudah lengkap." : "Lengkapi foto & data keluarga Anda.";
+        });
+
+        onValue(ref(db, "activities"), (snap) => {
+            const wrap = document.getElementById("sidebarActivitiesList");
+            if (!snap.exists()) {
+                wrap.innerHTML = `<p class="text-slate-400 text-[10px] text-center py-2">Belum ada aktivitas.</p>`;
+                return;
+            }
+            const list = Object.values(snap.val()).filter(item => {
+                if (!item?.createdAt) return false;
+                const role = String(item.role || "").toLowerCase();
+                const type = String(item.type || "").toLowerCase();
+                const isAdminRole = role === "admin" || item.uid === "admin_bypass";
+                const isRegister = type === "register" || type === "signup";
+                const isAdminMutate = isAdminRole && ["edit", "update", "delete", "hapus", "repair", "unlock"].includes(type) && !isRegister;
+                return !isAdminMutate;
+            }).sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)).slice(0, 4);
+
+            wrap.innerHTML = list.length ? list.map(item => `
+                <div class="flex items-start gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800">
+                    <img src="${item.fotoUrl || DEFAULT_LOGO_URL}" class="w-7 h-7 rounded-full object-cover shrink-0" alt="">
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-extrabold text-slate-800 dark:text-white truncate uppercase">${item.nama || "PENGGUNA"}</p>
+                        <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-snug">${item.message || "-"}</p>
+                    </div>
+                </div>
+            `).join("") : `<p class="text-slate-400 text-[10px] text-center py-2">Belum ada aktivitas.</p>`;
+        });
+
+        onValue(ref(db, "settings/developerInfo"), (snap) => {
+            if (!snap.exists()) return;
+            const d = snap.val();
+            document.getElementById("devInfoPhoto").src = d.photoUrl || DEFAULT_LOGO_URL;
+            document.getElementById("devInfoNama").textContent = d.nama || "-";
+            document.getElementById("devInfoPeran").textContent = d.peran || "-";
+            document.getElementById("devInfoKontak").textContent = d.kontak || "-";
+            document.getElementById("devInfoAnakKe").textContent = d.anakKe || d.posisiAnakKe || d.posisi || "-";
+            document.getElementById("devInfoDariSiapa").textContent = d.dariSiapa || d.orangTua || d.pasanganOrangTua || "-";
+            document.getElementById("devInfoAlamat").textContent = d.alamat || "-";
+            document.getElementById("devInfoBio").textContent = d.bio || "-";
+            document.getElementById("devInfoClosing").textContent = d.closing || d.kataPenutup || d.penutup || "Terima kasih telah ikut menjaga dan melestarikan silsilah keluarga besar JOYO SEMANGUN.";
+        });
+        let supData = {};
+        onValue(ref(db, "settings/developerSupport"), (snap) => {
+            if (!snap.exists()) return;
+            supData = snap.val();
+            document.getElementById("supDevShortNote").textContent = supData.note || "-";
+            document.getElementById("supDanaNumber").textContent = supData.danaNumber || "-";
+            document.getElementById("supDanaName").textContent = supData.danaName || "-";
+            document.getElementById("supBcaNumber").textContent = supData.bcaNumber || "-";
+            document.getElementById("supBcaName").textContent = supData.bcaName || "-";
+            document.getElementById("supVaNumber").textContent = supData.vaNumber || "-";
+            document.getElementById("supVaLabel").textContent = supData.vaLabel || "Virtual Account";
+        });
+
+        const devInfoModal = document.getElementById("devInfoModal");
+        const devSupportModal = document.getElementById("devSupportModal");
+        document.getElementById("openDevInfoAdminBtn")?.addEventListener("click", () => devInfoModal.classList.remove("hidden"));
+        document.getElementById("openDevInfoKeluargaBtn")?.addEventListener("click", () => devInfoModal.classList.remove("hidden"));
+        document.getElementById("closeDevInfoBtn").addEventListener("click", () => devInfoModal.classList.add("hidden"));
+        document.getElementById("openDevSupportAdminBtn")?.addEventListener("click", () => devSupportModal.classList.remove("hidden"));
+        document.getElementById("openDevSupportKeluargaBtn")?.addEventListener("click", () => devSupportModal.classList.remove("hidden"));
+        document.getElementById("closeDevSupportBtn").addEventListener("click", () => devSupportModal.classList.add("hidden"));
+
+        const copyVal = (v, lbl) => {
+            if (!v || v === "-") return showToast(`${lbl} belum diatur.`, "info");
+            navigator.clipboard?.writeText(v);
+            showToast(`${lbl} disalin: ${v}`, "success");
+        };
+        document.getElementById("btnCopyDana").addEventListener("click", () => copyVal(supData.danaNumber, "DANA"));
+        document.getElementById("btnCopyBca").addEventListener("click", () => copyVal(supData.bcaNumber, "BCA"));
+        document.getElementById("btnCopyVa").addEventListener("click", () => copyVal(supData.vaNumber, "VA"));
+
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+            localStorage.removeItem("joyo_session");
+            localStorage.removeItem("userRole");
+            window.location.href = "index.html";
+        });
+    </script>
+</body>
+</html>
